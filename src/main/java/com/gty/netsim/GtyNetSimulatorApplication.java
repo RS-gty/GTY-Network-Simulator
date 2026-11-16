@@ -35,7 +35,8 @@ public class GtyNetSimulatorApplication {
 
         // [改] 双绞线中的信号速度约为 0.68c
         long signalSpeedMps = Math.round(0.68 * Physics.LIGHT_SPEED_MPS);
-        Medium medium = new TwistedPairMedium(scheduler, signalSpeedMps, 100);
+        Medium medium = new TwistedPairMedium(scheduler, 100, signalSpeedMps);
+        System.out.println(signalSpeedMps);
         // [改] 设备改由装配器创建并挂到介质上，不再 new ...(medium)
         SignalGenerator generator = MediumAssembler.attach(medium,
                 port -> new SineWaveGenerator(port, 400000, 1));
@@ -43,7 +44,8 @@ public class GtyNetSimulatorApplication {
                 port -> new SignalListener(port));
 
         long start = System.currentTimeMillis();
-        generator.generate(2500);
+        scheduler.scheduleIn(1000, () -> generator.generate(2500));
+        scheduler.scheduleIn(1100, () -> generator.generate(2500));
         long end = System.currentTimeMillis();
         long diffMs = end - start;
 

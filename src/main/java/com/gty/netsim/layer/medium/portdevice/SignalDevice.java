@@ -8,9 +8,12 @@ import java.util.Objects;
 
 public abstract class SignalDevice implements SignalSink {
     protected final SignalPort port;
+    // SignalDispatcher
+    protected SignalDispatcher signalDispatcher;
 
     public SignalDevice(SignalPort port) {
         this.port = Objects.requireNonNull(port, "port");
+        this.signalDispatcher = new SignalDispatcher();
     }
 
     protected final void transmit(SignalPackage signal) {

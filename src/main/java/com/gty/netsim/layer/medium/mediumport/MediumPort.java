@@ -1,5 +1,6 @@
 package com.gty.netsim.layer.medium.mediumport;
 
+import com.gty.netsim.core.Scheduler;
 import com.gty.netsim.layer.medium.Medium;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
 import com.gty.netsim.layer.medium.spi.SignalPort;
@@ -35,10 +36,13 @@ public class MediumPort implements SignalPort {
     }
 
     @Override
-    public void deliver(SignalPackage signal, long delayNs) {
+    public void deliver(SignalPackage signal, long delayNs, Scheduler scheduler) {
         if (sink == null) {
             throw new IllegalStateException("端口 " + id + " 尚未绑定设备");
         }
+        // delayNs: 信号结束时的Ns数
+        // nextNs: 下一次事件开始的Ns数
+        System.out.println(scheduler.nowNs());
         sink.onSignal(signal, delayNs);
     }
 }

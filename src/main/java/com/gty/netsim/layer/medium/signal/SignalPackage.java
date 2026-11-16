@@ -1,9 +1,13 @@
 package com.gty.netsim.layer.medium.signal;
 
-public record SignalPackage(double[] samples) {
+public record SignalPackage(double[] samples, long endTimeNs) {
 
     public SignalPackage {
         samples = samples.clone();
+    }
+
+    public SignalPackage withEndTimeNs(long endTimeNs) {
+        return new SignalPackage(samples, endTimeNs);
     }
 
     public double currentSignal() {

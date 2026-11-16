@@ -1,0 +1,3 @@
+TODO List:
+1.介质电平应能够叠加，而不只是在对应时间接收到某一个包
+// 尝试使用{activatedSignal, offset}数组记录

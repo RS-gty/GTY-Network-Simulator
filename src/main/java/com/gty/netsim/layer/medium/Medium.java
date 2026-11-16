@@ -17,10 +17,10 @@ public abstract class Medium {
     // [改] 原 static port_count 移到实例上，避免多个介质共享编号
     private int nextPortId;
 
-    protected Medium(Scheduler scheduler, long signalSpeedMps, long totalLengthM) {
+    protected Medium(Scheduler scheduler, long totalLengthM, long signalSpeedMps) {
         this.scheduler = scheduler;
-        this.signalSpeedMps = signalSpeedMps;
         this.totalLengthM = totalLengthM;
+        this.signalSpeedMps = signalSpeedMps;
     }
 
     // [改] 原 getPort(SignalDevice) 删除，端口由 topology.MediumAssembler 创建后挂上来
@@ -41,7 +41,8 @@ public abstract class Medium {
             }
             long delayNs = delayNsBetween(from, to);
             SignalPackage out = attenuate(signal, from, to);
-            scheduler.scheduleIn(delayNs, () -> to.deliver(out, delayNs));
+            long lastSignalDelayNs = scheduler.nowNs() + delayNs;
+            scheduler.scheduleIn(delayNs, () -> to.deliver(out, lastSignalDelayNs, scheduler));
         }
     }
 

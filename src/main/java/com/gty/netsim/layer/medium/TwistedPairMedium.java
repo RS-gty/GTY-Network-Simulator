@@ -7,8 +7,13 @@ import com.gty.netsim.layer.medium.spi.SignalPort;
 public class TwistedPairMedium extends Medium {
     private final long delayNs;
 
-    public TwistedPairMedium(Scheduler scheduler, long signalSpeedMps, long totalLengthM) {
-        super(scheduler, signalSpeedMps, totalLengthM);
+    public TwistedPairMedium(Scheduler scheduler, long totalLengthM, long signalSpeedMps) {
+        super(scheduler, totalLengthM, signalSpeedMps);
+        this.delayNs = delayNsForLength(totalLengthM);
+    }
+
+    public TwistedPairMedium(Scheduler scheduler, long totalLengthM) {
+        super(scheduler, totalLengthM, 203858871);
         this.delayNs = delayNsForLength(totalLengthM);
     }
 
@@ -37,6 +42,6 @@ public class TwistedPairMedium extends Medium {
             double noise = random.nextGaussian() * sigma;
             attenuated[i] = samples[i] * lossCoefficient + noise;
         }
-        return new SignalPackage(attenuated);
+        return new SignalPackage(attenuated, signal.endTimeNs());
     }
 }

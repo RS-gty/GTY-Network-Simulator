@@ -21,6 +21,6 @@ public class SineWaveGenerator extends SignalGenerator {
         for (int i = 0; i < duration; i++) {
             signalData[i] = Math.sin(i * coefficient) * amplitude;
         }
-        transmit(new SignalPackage(signalData));
+        transmit(new SignalPackage(signalData, 0));
     }
 }
