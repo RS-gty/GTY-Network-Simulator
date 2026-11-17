@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Medium {
-    // [改] 字段改为 private final，端口列表由 MediumPort 改为接口 SignalPort
     private final Scheduler scheduler;
     private final long signalSpeedMps;
     private final long totalLengthM;
@@ -42,17 +41,14 @@ public abstract class Medium {
             long delayNs = delayNsBetween(from, to);
             SignalPackage out = attenuate(signal, from, to);
             long lastSignalDelayNs = scheduler.nowNs() + delayNs;
-            scheduler.scheduleIn(delayNs, () -> to.deliver(out, lastSignalDelayNs, scheduler));
+            scheduler.scheduleIn(delayNs, () -> to.deliver(new SignalPackage(out, out.samples().length + lastSignalDelayNs), lastSignalDelayNs, scheduler));
         }
     }
 
-    // [改] 原 getDelay(MediumPort, MediumPort)
     protected abstract long delayNsBetween(SignalPort from, SignalPort to);
 
-    // [改] 原 signalAfterLoss(SignalPackage, MediumPort, MediumPort)
     protected abstract SignalPackage attenuate(SignalPackage signal, SignalPort from, SignalPort to);
 
-    // [新增] 子类算时延的公共公式
     protected final long delayNsForLength(long lengthM) {
         return Math.ceilDiv(Math.multiplyExact(lengthM, Units.NS_PER_S), signalSpeedMps);
     }

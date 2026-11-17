@@ -39,13 +39,16 @@ public class GtyNetSimulatorApplication {
         System.out.println(signalSpeedMps);
         // [改] 设备改由装配器创建并挂到介质上，不再 new ...(medium)
         SignalGenerator generator = MediumAssembler.attach(medium,
-                port -> new SineWaveGenerator(port, 400000, 1));
+                port -> new SineWaveGenerator(port, 50000000, 1));
         SignalListener listener = MediumAssembler.attach(medium,
                 port -> new SignalListener(port));
+        listener.setBufferSize(500);
 
         long start = System.currentTimeMillis();
-        scheduler.scheduleIn(1000, () -> generator.generate(2500));
-        scheduler.scheduleIn(1100, () -> generator.generate(2500));
+        scheduler.scheduleIn(1000, () -> generator.generate(4000));
+        scheduler.scheduleIn(1500, () -> generator.generate(4000));
+        scheduler.scheduleIn(2700, () -> generator.generate(4000));
+        scheduler.scheduleIn(5550, () -> generator.generate(1));
         long end = System.currentTimeMillis();
         long diffMs = end - start;
 
@@ -62,7 +65,7 @@ public class GtyNetSimulatorApplication {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("信号追踪 - 衰减后");
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            frame.add(new SignalPlotPanel(sp.samples(), "衰减后波形", Color.BLUE));
+            frame.add(new SignalPlotPanel(listener.getSignalLevelBuffer(), "衰减后波形", Color.BLUE));
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);

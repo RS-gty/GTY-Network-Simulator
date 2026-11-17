@@ -6,7 +6,12 @@ public record SignalPackage(double[] samples, long endTimeNs) {
         samples = samples.clone();
     }
 
-    public SignalPackage withEndTimeNs(long endTimeNs) {
+    public SignalPackage(SignalPackage signal, long endTimeNs) {
+        this(signal.samples, endTimeNs);
+    }
+
+
+    public SignalPackage withSignal(long endTimeNs) {
         return new SignalPackage(samples, endTimeNs);
     }
 
