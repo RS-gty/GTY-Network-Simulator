@@ -42,7 +42,6 @@ public class MediumPort implements SignalPort {
         }
         // delayNs: 信号结束时的Ns数
         // nextNs: 下一次事件开始的Ns数
-        System.out.println(scheduler.nowNs());
-        sink.onSignal(signal, delayNs);
+        sink.recieveSignal(signal, delayNs);
     }
 }

@@ -10,11 +10,15 @@ import com.gty.netsim.layer.medium.portdevice.signalgenerator.SignalGenerator;
 import com.gty.netsim.layer.medium.portdevice.signalgenerator.SineWaveGenerator;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
 import com.gty.netsim.topology.MediumAssembler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class GtyNetSimulatorApplication {
+    private static Logger log =  LoggerFactory.getLogger(GtyNetSimulatorApplication.class);
+
     public static void main(String[] args){
         System.out.println("Gty Net Simulator Application");
         Scheduler scheduler = new Scheduler();
@@ -36,31 +40,29 @@ public class GtyNetSimulatorApplication {
         // [改] 双绞线中的信号速度约为 0.68c
         long signalSpeedMps = Math.round(0.68 * Physics.LIGHT_SPEED_MPS);
         Medium medium = new TwistedPairMedium(scheduler, 100, signalSpeedMps);
-        System.out.println(signalSpeedMps);
         // [改] 设备改由装配器创建并挂到介质上，不再 new ...(medium)
-        SignalGenerator generator = MediumAssembler.attach(medium,
-                port -> new SineWaveGenerator(port, 50000000, 1));
+        SignalGenerator generator1 = MediumAssembler.attach(medium,
+                port -> new SineWaveGenerator(port, 5000000, 1));
+        SignalGenerator generator2 = MediumAssembler.attach(medium,
+                port -> new SineWaveGenerator(port, 4000000, 1));
+        SignalGenerator generator3 = MediumAssembler.attach(medium,
+                port -> new SineWaveGenerator(port, 3000000, 1));
         SignalListener listener = MediumAssembler.attach(medium,
                 port -> new SignalListener(port));
-        listener.setBufferSize(500);
+        listener.setBufferSize(8000);
 
         long start = System.currentTimeMillis();
-        scheduler.scheduleIn(1000, () -> generator.generate(4000));
-        scheduler.scheduleIn(1500, () -> generator.generate(4000));
-        scheduler.scheduleIn(2700, () -> generator.generate(4000));
-        scheduler.scheduleIn(5550, () -> generator.generate(1));
+        scheduler.scheduleIn(1000, () -> generator1.generate(4000));
+        scheduler.scheduleIn(1700, () -> generator2.generate(3000));
+        scheduler.scheduleIn(2700, () -> generator3.generate(1000));
+        scheduler.scheduleIn(7000, () -> generator3.generate(1));
+
+        scheduler.runAll();
+
         long end = System.currentTimeMillis();
         long diffMs = end - start;
 
-        System.out.println("Generation time: " + diffMs + "ms");
-
-        // [改] 推进仿真：信号到达是一个延迟事件
-        System.out.println(scheduler.pendingCount());
-        scheduler.runAll();
-        System.out.println("最后一帧信号到达时刻: " + listener.lastSignalNs() + "ns");
-        System.out.println("仿真结束时刻: " + scheduler.nowNs() + "ns");
-
-        SignalPackage sp = listener.recentSignalPackage();
+        log.debug("运行完成，总用时{}ms", diffMs);
 
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("信号追踪 - 衰减后");

@@ -1,5 +1,8 @@
 package com.gty.netsim.core;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Objects;
 import java.util.PriorityQueue;
 
@@ -37,6 +40,8 @@ public final class Scheduler implements SimClock {
             return event.cancel();
         }
     }
+    private static final Logger log = LoggerFactory.getLogger(Scheduler.class);
+
 
     private final PriorityQueue<SimEvent> queue = new PriorityQueue<>();
 
@@ -63,6 +68,7 @@ public final class Scheduler implements SimClock {
         }
         SimEvent event = new SimEvent(timeNs, nextSeq++, action);
         queue.add(event);
+        log.debug("事件注册，当前时间={}, 预计在{}ns触发", nowNs, timeNs);
         return new Handle(event);
     }
 
@@ -74,6 +80,7 @@ public final class Scheduler implements SimClock {
         if (delayNs < 0) {
             throw new IllegalArgumentException("时延必须非负: delayNs=" + delayNs);
         }
+
         return scheduleAt(nowNs + delayNs, action);
     }
 
@@ -123,6 +130,7 @@ public final class Scheduler implements SimClock {
 
     /** 跑完全部事件，返回实际执行数量。 */
     public int runAll() {
+        log.debug("运行所有事件，数量={}", this.pendingCount());
         ensureNotRunning();
         int fired = 0;
         while (fireNext()) {
@@ -137,6 +145,7 @@ public final class Scheduler implements SimClock {
             if (event == null) {
                 return false;
             }
+            log.debug("正在运行事件，时间={}", event.timeNs());
             if (event.isCancelled()) {
                 continue;
             }

@@ -15,12 +15,13 @@ public class SignalListener extends SignalDevice {
     public SignalListener(SignalPort port, int bufferSize) {super(port, bufferSize);}
 
     @Override
-    public void send(SignalPackage signal) {
+    public void sendSignal(SignalPackage signal) {
     }
 
+
     @Override
-    public void onSignal(SignalPackage signal, long delayNs) {
-        super.onSignal(signal, delayNs);
+    public void recieveSignal(SignalPackage signal, long delayNs) {
+        super.recieveSignal(signal, delayNs);
         lastSignalNs = delayNs;
         double[] samples = signal.samples();
 

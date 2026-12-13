@@ -17,7 +17,7 @@ public abstract class SignalGenerator extends SignalDevice {
     public abstract void generate(int duration);
 
     @Override
-    public void send(SignalPackage signal) {
-        transmit(signal);
+    public void sendSignal(SignalPackage signal) {
+        port.send(signal);
     }
 }

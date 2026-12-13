@@ -33,14 +33,9 @@ public abstract class SignalDevice implements SignalSink {
         this.signalDispatcher = new SignalDispatcher(bufferSize);
     }
 
-    protected final void transmit(SignalPackage signal) {
-        port.send(signal);
-    }
-
-    public abstract void send(SignalPackage signal);
 
     @Override
-    public void onSignal(SignalPackage signal, long delayNs) {
+    public void recieveSignal(SignalPackage signal, long delayNs) {
         this.signalDispatcher.addSignalPackage(new SignalPackage(signal, signal.endTimeNs()));
         signalDispatcher.runUntil(delayNs);
         signalLevelBuffer = signalDispatcher.getSignalLevel();
