@@ -5,10 +5,12 @@ import com.gty.netsim.common.Physics;
 import com.gty.netsim.core.Scheduler;
 import com.gty.netsim.layer.medium.Medium;
 import com.gty.netsim.layer.medium.TwistedPairMedium;
+import com.gty.netsim.layer.medium.portdevice.listener.DefaultSignalListener;
 import com.gty.netsim.layer.medium.portdevice.listener.SignalListener;
 import com.gty.netsim.layer.medium.portdevice.signalgenerator.SignalGenerator;
 import com.gty.netsim.layer.medium.portdevice.signalgenerator.SineWaveGenerator;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
+import com.gty.netsim.layer.physical.physicaldevice.PhysicalDevice;
 import com.gty.netsim.topology.MediumAssembler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,8 +49,8 @@ public class GtyNetSimulatorApplication {
                 port -> new SineWaveGenerator(port, 4000000, 1));
         SignalGenerator generator3 = MediumAssembler.attach(medium,
                 port -> new SineWaveGenerator(port, 3000000, 1));
-        SignalListener listener = MediumAssembler.attach(medium,
-                port -> new SignalListener(port));
+        DefaultSignalListener listener = MediumAssembler.attach(medium,
+                port -> new DefaultSignalListener(port));
         listener.setBufferSize(8000);
 
         long start = System.currentTimeMillis();

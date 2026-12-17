@@ -4,7 +4,7 @@ import com.gty.netsim.common.Units;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
 import com.gty.netsim.layer.medium.spi.SignalPort;
 
-public class SineWaveGenerator extends SignalGenerator {
+public class SineWaveGenerator extends DefaultSignalGenerator {
     private final long frequency;
     private final long amplitude;
 
