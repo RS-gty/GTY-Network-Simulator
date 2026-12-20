@@ -4,26 +4,30 @@ import com.gty.netsim.core.Scheduler;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
 import com.gty.netsim.layer.medium.spi.SignalPort;
 
-public class TwistedPairMedium extends Medium {
+public class TwistedPairCable extends DefaultMedium {
     private final long delayNs;
 
-    public TwistedPairMedium(Scheduler scheduler, long totalLengthM, long signalSpeedMps) {
+    public TwistedPairCable(Scheduler scheduler, long totalLengthM, long signalSpeedMps) {
         super(scheduler, totalLengthM, signalSpeedMps);
         this.delayNs = delayNsForLength(totalLengthM);
     }
 
-    public TwistedPairMedium(Scheduler scheduler, long totalLengthM) {
+    public TwistedPairCable(Scheduler scheduler, long totalLengthM) {
         super(scheduler, totalLengthM, 203858871);
         this.delayNs = delayNsForLength(totalLengthM);
     }
+    @Override
+    public boolean isCapable(){
+        return this.nextPortId < 2;
+    }
 
     @Override
-    protected long delayNsBetween(SignalPort from, SignalPort to) {
+    public long delayNsBetween(SignalPort from, SignalPort to) {
         return delayNs;
     }
 
     @Override
-    protected SignalPackage attenuate(SignalPackage signal, SignalPort from, SignalPort to) {
+    public SignalPackage attenuate(SignalPackage signal, SignalPort from, SignalPort to) {
         double lossPerHundredMeter = 2.0;
         double lossCoefficient = Math.pow(10.0, -lossPerHundredMeter / 20.0);
 

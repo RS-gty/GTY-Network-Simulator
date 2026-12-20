@@ -10,13 +10,11 @@ import java.util.Objects;
 public class DefaultSignalGenerator extends DefaultSignalDevice implements SignalGenerator{
 
     public DefaultSignalGenerator(SignalPort port) {
-        this.port = Objects.requireNonNull(port, "port");
-        this.signalDispatcher = new SignalDispatcher();
+        super(port);
     }
 
     public DefaultSignalGenerator(SignalPort port, int bufferSize) {
-        this.port = Objects.requireNonNull(port, "port");
-        this.signalDispatcher = new SignalDispatcher(bufferSize);
+        super(port, bufferSize);
     }
 
     @Override

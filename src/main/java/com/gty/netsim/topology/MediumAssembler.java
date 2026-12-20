@@ -15,6 +15,9 @@ public final class MediumAssembler {
 
     // [新增] 先造端口 → 造设备 → 绑定 → 最后挂到介质上，避免半成品被广播到
     public static <T extends SignalDevice> T attach(Medium medium, Function<SignalPort, T> factory) {
+        if (!medium.isCapable()){
+            throw new IllegalStateException("Cannot attach to this Medium");
+        }
         MediumPort port = new MediumPort(medium, medium.nextPortId());
         T device = factory.apply(port);
         port.bindSink(device);

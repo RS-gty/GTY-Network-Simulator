@@ -1,8 +1,10 @@
 package com.gty.netsim.layer.physical.physicaldevice;
 
+import com.gty.netsim.common.BitOrder;
 import com.gty.netsim.layer.medium.portdevice.DefaultSignalDevice;
 import com.gty.netsim.layer.medium.portdevice.SignalDispatcher;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
+import com.gty.netsim.layer.medium.spi.SignalPort;
 import com.gty.netsim.layer.physical.physicaldevice.listener.PhysicalListener;
 import com.gty.netsim.layer.physical.physicaldevice.transmitter.PhysicalTransmitter;
 
@@ -10,7 +12,8 @@ public class PhysicalDevice extends DefaultSignalDevice implements PhysicalTrans
     PhysicalListener listener;
     PhysicalTransmitter transmitter;
 
-    public PhysicalDevice(PhysicalListener listener, PhysicalTransmitter transmitter) {
+    public PhysicalDevice(SignalPort port, PhysicalListener listener, PhysicalTransmitter transmitter) {
+        super(port);
         this.listener = listener;
         this.transmitter = transmitter;
     }
@@ -23,6 +26,21 @@ public class PhysicalDevice extends DefaultSignalDevice implements PhysicalTrans
     @Override
     public SignalPackage recentSignalPackage() {
         return listener.recentSignalPackage();
+    }
+
+    @Override
+    public BitOrder bitOrder() {
+        return transmitter.bitOrder();
+    }
+
+    @Override
+    public void sendBit(boolean bit) {
+        transmitter.sendBit(bit);
+    }
+
+    @Override
+    public void flush() {
+        transmitter.flush();
     }
 
     @Override

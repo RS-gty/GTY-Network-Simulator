@@ -10,13 +10,11 @@ import java.util.Objects;
 public class DefaultSignalListener extends DefaultSignalDevice implements SignalListener {
 
     public DefaultSignalListener(SignalPort port) {
-        this.port = Objects.requireNonNull(port, "port");
-        this.signalDispatcher = new SignalDispatcher();
+        super(port);
     }
 
     public DefaultSignalListener(SignalPort port, int bufferSize) {
-        this.port = Objects.requireNonNull(port, "port");
-        this.signalDispatcher = new SignalDispatcher(bufferSize);
+        super(port, bufferSize);
     }
 
     @Override
