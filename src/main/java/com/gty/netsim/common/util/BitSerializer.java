@@ -19,4 +19,22 @@ public final class BitSerializer {
         }
         return bits;
     }
+
+    /**
+     * {@link #toBits(byte[], BitOrder)} 的逆操作：把按发送顺序展开的比特流还原为字节。
+     *
+     * <p>bits 不是 8 的倍数时，最后一个字节缺少的位按 0 补齐。</p>
+     */
+    public static byte[] toBytes(boolean[] bits, BitOrder order) {
+        Objects.requireNonNull(bits, "bits");
+        Objects.requireNonNull(order, "order");
+        int byteCount = (bits.length + 7) / 8;
+        byte[] data = new byte[byteCount];
+        for (int i = 0; i < bits.length; i++) {
+            if (bits[i]) {
+                data[i / 8] |= (byte) (1 << order.shiftFor(i % 8));
+            }
+        }
+        return data;
+    }
 }

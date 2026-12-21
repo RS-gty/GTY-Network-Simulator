@@ -23,5 +23,7 @@ public interface Medium {
 
     long totalLengthM();
 
+    Scheduler scheduler();
+
     default boolean isCapable(){return true;}
 }

@@ -21,6 +21,11 @@ public abstract class DefaultMedium implements Medium {
         this.signalSpeedMps = signalSpeedMps;
     }
 
+    @Override
+    public final Scheduler scheduler() {
+        return scheduler;
+    }
+
     public final void attach(SignalPort port) {
         ports.add(port);
     }

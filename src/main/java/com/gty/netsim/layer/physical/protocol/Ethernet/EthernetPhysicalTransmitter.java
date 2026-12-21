@@ -5,14 +5,13 @@ import com.gty.netsim.layer.medium.portdevice.DefaultSignalDevice;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
 import com.gty.netsim.layer.medium.spi.SignalPort;
 import com.gty.netsim.layer.physical.encoder.ManchesterEncoder;
+import com.gty.netsim.layer.physical.physicaldevice.transmitter.DefaultPhysicalTransmitter;
 import com.gty.netsim.layer.physical.physicaldevice.transmitter.PhysicalTransmitter;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class EthernetPhysicalTransmitter extends DefaultSignalDevice implements PhysicalTransmitter {
-
-    private final List<Boolean> buffer = new ArrayList<>();
+public class EthernetPhysicalTransmitter extends DefaultPhysicalTransmitter implements PhysicalTransmitter {
 
     public EthernetPhysicalTransmitter(SignalPort port) {
         super(port);
@@ -37,7 +36,7 @@ public class EthernetPhysicalTransmitter extends DefaultSignalDevice implements 
         for (int i = 0; i < bitArray.length; i++) {
             bitArray[i] = buffer.get(i);
         }
-        double[] samples = ManchesterEncoder.encode(bitArray, 100, 3);
+        double[] samples = ManchesterEncoder.encode(bitArray, 50, 3);
         sendSignal(new SignalPackage(samples, samples.length));
         buffer.clear();
     }

@@ -2,6 +2,7 @@ package com.gty.netsim.layer.physical.physicaldevice;
 
 import com.gty.netsim.common.BitOrder;
 import com.gty.netsim.layer.medium.portdevice.DefaultSignalDevice;
+import com.gty.netsim.layer.medium.portdevice.SignalDevice;
 import com.gty.netsim.layer.medium.portdevice.SignalDispatcher;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
 import com.gty.netsim.layer.medium.spi.SignalPort;
@@ -17,6 +18,9 @@ public class PhysicalDevice extends DefaultSignalDevice implements PhysicalTrans
         this.listener = listener;
         this.transmitter = transmitter;
     }
+    public void sendMessage(String message){
+        this.sendByteSequence(message.getBytes());
+    };
 
     @Override
     public long lastSignalNs() {
@@ -26,6 +30,11 @@ public class PhysicalDevice extends DefaultSignalDevice implements PhysicalTrans
     @Override
     public SignalPackage recentSignalPackage() {
         return listener.recentSignalPackage();
+    }
+
+    @Override
+    public void flushSignalBuffer(SignalPackage signal, long delayNs) {
+        this.listener.flushSignalBuffer(signal, delayNs);
     }
 
     @Override
@@ -68,5 +77,15 @@ public class PhysicalDevice extends DefaultSignalDevice implements PhysicalTrans
     @Override
     public void recieveSignal(SignalPackage signal, long delayNs) {
         this.listener.recieveSignal(signal, delayNs);
+    }
+
+    @Override
+    public String processMessage(SignalPackage signal) {
+        return this.listener.processMessage(signal);
+    }
+
+    @Override
+    public String getRecentMessage() {
+        return this.listener.getRecentMessage();
     }
 }

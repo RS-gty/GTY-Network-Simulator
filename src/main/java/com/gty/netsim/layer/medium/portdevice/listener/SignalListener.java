@@ -7,4 +7,6 @@ public interface SignalListener extends SignalDevice {
     long lastSignalNs();
 
     SignalPackage recentSignalPackage();
+
+    void flushSignalBuffer(SignalPackage signal, long delayNs);
 }

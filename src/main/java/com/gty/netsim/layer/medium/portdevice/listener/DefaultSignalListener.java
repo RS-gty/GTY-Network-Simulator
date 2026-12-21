@@ -1,5 +1,6 @@
 package com.gty.netsim.layer.medium.portdevice.listener;
 
+import com.gty.netsim.core.Scheduler;
 import com.gty.netsim.layer.medium.portdevice.DefaultSignalDevice;
 import com.gty.netsim.layer.medium.portdevice.SignalDispatcher;
 import com.gty.netsim.layer.medium.signal.SignalPackage;
@@ -24,19 +25,9 @@ public class DefaultSignalListener extends DefaultSignalDevice implements Signal
     @Override
     public void recieveSignal(SignalPackage signal, long delayNs) {
         this.signalDispatcher.addSignalPackage(new SignalPackage(signal, signal.endTimeNs()));
-        signalDispatcher.runUntil(delayNs);
-        signalLevelBuffer = signalDispatcher.getSignalLevel();
-        lastSignalNs = delayNs;
-        double[] samples = signal.samples();
-
-    /*
-    for (int i = 0; i < samples.length; i++) {
-        System.out.print(samples[i] + " ");
-        if (i % 10 == 9) {
-            System.out.println();
-        }
-    }*/
-        this.recentSignalPackage = signal;
+        flushSignalBuffer(signal, delayNs);
+        Scheduler scheduler = this.port.scheduler();
+        scheduler.scheduleAt(signal.endTimeNs(), () -> flushSignalBuffer(signal, signal.endTimeNs()));
     }
 
     public long lastSignalNs() {
@@ -45,6 +36,14 @@ public class DefaultSignalListener extends DefaultSignalDevice implements Signal
 
     public SignalPackage recentSignalPackage() {
         return recentSignalPackage;
+    }
+
+    @Override
+    public void flushSignalBuffer(SignalPackage signal, long delayNs) {
+        signalDispatcher.runUntil(delayNs);
+        signalLevelBuffer = signalDispatcher.getSignalLevel();
+        lastSignalNs = delayNs;
+        this.recentSignalPackage = signal;
     }
 
 }

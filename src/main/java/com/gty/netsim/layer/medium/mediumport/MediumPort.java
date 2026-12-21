@@ -36,6 +36,11 @@ public class MediumPort implements SignalPort {
     }
 
     @Override
+    public Scheduler scheduler() {
+        return medium.scheduler();
+    }
+
+    @Override
     public void deliver(SignalPackage signal, long delayNs, Scheduler scheduler) {
         if (sink == null) {
             throw new IllegalStateException("端口 " + id + " 尚未绑定设备");

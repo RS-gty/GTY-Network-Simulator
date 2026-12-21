@@ -9,5 +9,8 @@ public interface SignalPort {
 
     void send(SignalPackage signal);
 
+    /** 该端口所连接介质的调度器。 */
+    Scheduler scheduler();
+
     void deliver(SignalPackage signal, long delayNs, Scheduler scheduler);
 }

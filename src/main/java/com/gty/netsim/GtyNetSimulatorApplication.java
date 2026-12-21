@@ -53,12 +53,12 @@ public class GtyNetSimulatorApplication {
                 port -> new SineWaveGenerator(port, 3000000, 1));
 
          */
-        Hub hub = new Hub();
+        Hub hub = new Hub(2000);
 
         TwistedPairCable c1 = new TwistedPairCable(scheduler, 100, signalSpeedMps);
-        TwistedPairCable c2 = new TwistedPairCable(scheduler, 100, signalSpeedMps);
-        TwistedPairCable c3 = new TwistedPairCable(scheduler, 100, signalSpeedMps);
-        TwistedPairCable c4 = new TwistedPairCable(scheduler, 100, signalSpeedMps);
+        TwistedPairCable c2 = new TwistedPairCable(scheduler, 200, signalSpeedMps);
+        TwistedPairCable c3 = new TwistedPairCable(scheduler, 300, signalSpeedMps);
+        TwistedPairCable c4 = new TwistedPairCable(scheduler, 400, signalSpeedMps);
 
         HubPort hp1 = hub.connect(c1);
         HubPort hp2 = hub.connect(c2);
@@ -67,18 +67,12 @@ public class GtyNetSimulatorApplication {
 
 
 
-        SignalGenerator generator1 = MediumAssembler.attach(c1,
-                port -> new SineWaveGenerator(port, 5000000, 1));
-        DefaultSignalListener listener = MediumAssembler.attach(c2,
-                port -> new DefaultSignalListener(port));
-
-        PhysicalDevice physicalDevice1 = MediumAssembler.attach(c3,
+        PhysicalDevice physicalDevice1 = MediumAssembler.attach(c2,
                 port -> new PhysicalDevice(port, new EthernetPhysicalListener(port), new EthernetPhysicalTransmitter(port)));
-        PhysicalDevice physicalDevice2 = MediumAssembler.attach(c4,
+        PhysicalDevice physicalDevice2 = MediumAssembler.attach(c3,
                 port -> new PhysicalDevice(port, new EthernetPhysicalListener(port), new EthernetPhysicalTransmitter(port)));
 
 
-        listener.setBufferSize(1600);
 
         long start = System.currentTimeMillis();
         /*
@@ -86,9 +80,12 @@ public class GtyNetSimulatorApplication {
         scheduler.scheduleIn(1700, () -> generator2.generate(3000));
         scheduler.scheduleIn(2700, () -> generator3.generate(1000));
         */
-        byte[] data = {0x1A, 0x45};
-        scheduler.scheduleIn(2700, () -> physicalDevice1.sendByteSequence(data));
-        scheduler.scheduleIn(4300, () -> generator1.generate(1));
+        String message = "Once upon a time a little girl tried to make a living by selling matches in the street.";
+        scheduler.scheduleIn(2700, () -> physicalDevice1.sendMessage(message));
+
+        scheduler.runAll();
+
+        scheduler.scheduleIn(2700, () -> physicalDevice1.sendMessage(message));
 
         scheduler.runAll();
 
@@ -96,11 +93,12 @@ public class GtyNetSimulatorApplication {
         long diffMs = end - start;
 
         log.debug("运行完成，总用时{}ms", diffMs);
+        System.out.println(physicalDevice2.getRecentMessage());
 
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("信号追踪 - 衰减后");
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            frame.add(new SignalPlotPanel(listener.getSignalLevelBuffer(), "衰减后波形", Color.BLUE));
+            frame.add(new SignalPlotPanel(physicalDevice2.getSignalLevelBuffer(), "衰减后波形", Color.BLUE));
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
